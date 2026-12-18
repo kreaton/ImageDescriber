@@ -4,15 +4,13 @@ namespace ImageDescriber;
 
 /// <summary>
 /// Writes a small text log of the last "Describe" run (prompt, raw model output, errors) to
-/// %LOCALAPPDATA%\ImageDescriber\last-run.log, so problems with a model can be diagnosed.
+/// %LOCALAPPDATA%\ImageDescriberData\last-run.log, so problems with a model can be diagnosed.
 /// </summary>
 public static class DiagnosticLog
 {
     private static readonly object Gate = new();
 
-    public static string FilePath { get; } = System.IO.Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "ImageDescriber", "last-run.log");
+    public static string FilePath { get; } = System.IO.Path.Combine(AppPaths.Root, "last-run.log");
 
     public static void Begin(string header)
     {

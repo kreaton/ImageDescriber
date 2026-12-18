@@ -85,7 +85,10 @@ Nothing is downloaded until you press **Download model**.
 
 ## Where things are kept
 
-Everything is in `%LOCALAPPDATA%\ImageDescriber`:
+Everything is in `%LOCALAPPDATA%\ImageDescriberData`. The app itself is installed in
+`%LOCALAPPDATA%\ImageDescriber`, which Setup and Uninstall manage, so models and settings are kept apart
+from it and survive a reinstall. Uninstalling leaves them; delete the folder to free the space. (Version
+0.0.1 kept them in the install folder; 0.0.2 and later move them over on first start.)
 
 | File or folder | Contents |
 |---|---|

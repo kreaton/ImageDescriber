@@ -9,7 +9,7 @@ namespace ImageDescriber;
 public readonly record struct DownloadProgress(string FileName, long BytesDone, long BytesTotal);
 
 /// <summary>
-/// Downloads model files from Hugging Face into %LOCALAPPDATA%\ImageDescriber\models.
+/// Downloads model files from Hugging Face into %LOCALAPPDATA%\ImageDescriberData\models.
 /// Downloads are resumable: data goes to "*.part" and is renamed once complete.
 /// </summary>
 public sealed class ModelDownloader

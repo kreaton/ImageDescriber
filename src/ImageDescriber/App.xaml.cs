@@ -8,6 +8,9 @@ public partial class App : Application
 {
     protected override void OnStartup(StartupEventArgs e)
     {
+        // Before anything reads settings or models: bring data over from the pre-0.0.2 folder.
+        AppPaths.MoveOldData();
+
         // Some Vulkan drivers (seen on the AMD Radeon 780M) advertise the cooperative-matrix extension
         // but refuse it when llama.cpp creates the device, so every model fails to load with
         // "ErrorExtensionNotPresent", even with the GPU option off. Turning that feature off fixes it.
