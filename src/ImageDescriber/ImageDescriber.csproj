@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>ImageDescriber</RootNamespace>
+    <AssemblyName>ImageDescriber</AssemblyName>
+    <Product>Image Describer</Product>
+    <Copyright>Copyright © 2026 Per Hejndorf</Copyright>
+    <!-- The version is set in Directory.Build.props. -->
+    <!-- Velopack's Program.Main replaces the generated WPF entry point -->
+    <StartupObject>ImageDescriber.Program</StartupObject>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <!-- The llama.cpp native libraries are x64 only in this setup. -->
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <PlatformTarget>x64</PlatformTarget>
+    <SelfContained>false</SelfContained>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="app.ico" />
+    <Resource Include="Assets\bmc-button.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Local inference with llama.cpp, including multimodal (mtmd) support. -->
+    <PackageReference Include="LLamaSharp" Version="0.30.0" />
+    <!-- Vulkan backend: runs on AMD, Intel and NVIDIA GPUs through the normal graphics driver. -->
+    <PackageReference Include="LLamaSharp.Backend.Vulkan.Windows" Version="0.30.0" />
+    <!-- CPU backend: LLamaSharp falls back to it automatically if Vulkan is unavailable. -->
+    <PackageReference Include="LLamaSharp.Backend.Cpu" Version="0.30.0" />
+    <!-- Decodes JPG and HEIC (no Windows Store codec needed), applies EXIF rotation, resizes. -->
+    <PackageReference Include="Magick.NET-Q8-AnyCPU" Version="15.1.2" />
+    <!-- Keep in step with the vpk version in .github/workflows/release.yml and BuildRelease.ps1 -->
+    <PackageReference Include="Velopack" Version="1.3.39-g8d2844f" />
+  </ItemGroup>
+
+</Project>

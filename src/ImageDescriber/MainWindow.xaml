@@ -1,0 +1,153 @@
+<Window x:Class="ImageDescriber.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Image Describer (local AI)"
+        Icon="app.ico"
+        Width="980" Height="700" MinWidth="760" MinHeight="540"
+        WindowStartupLocation="CenterScreen"
+        AllowDrop="True"
+        PreviewDragEnter="Window_PreviewDragOver"
+        PreviewDragOver="Window_PreviewDragOver"
+        PreviewDragLeave="Window_PreviewDragLeave"
+        PreviewDrop="Window_PreviewDrop">
+
+    <Window.Resources>
+        <Style TargetType="Button">
+            <Setter Property="Padding" Value="14,6"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Model selection and download -->
+        <GroupBox Header="1. Model" Grid.Row="0" Padding="10">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <ComboBox x:Name="ModelCombo" Grid.Row="0" Grid.Column="0" Margin="0,0,12,0"
+                          SelectionChanged="ModelCombo_SelectionChanged"/>
+                <Button x:Name="DownloadButton" Grid.Row="0" Grid.Column="1" Content="Download model"
+                        Click="DownloadButton_Click"/>
+                <Button x:Name="CancelDownloadButton" Grid.Row="0" Grid.Column="2" Content="Cancel"
+                        Visibility="Collapsed" Click="CancelDownloadButton_Click"/>
+                <Button x:Name="AddModelButton" Grid.Row="0" Grid.Column="3" Content="Add…"
+                        ToolTip="Add a model: a suggested one, or any Hugging Face repository with a GGUF model and an mmproj file."
+                        Click="AddModelButton_Click"/>
+                <Button x:Name="RemoveModelButton" Grid.Row="0" Grid.Column="4" Content="Remove…" Margin="0"
+                        ToolTip="Remove the selected model from the list, and optionally delete its downloaded files."
+                        Click="RemoveModelButton_Click"/>
+
+                <StackPanel Grid.Row="1" Grid.ColumnSpan="5" Margin="0,8,0,0">
+                    <TextBlock x:Name="ModelStatusText" TextWrapping="Wrap"/>
+                    <ProgressBar x:Name="DownloadBar" Height="14" Margin="0,6,0,0" Maximum="100"
+                                 Visibility="Collapsed"/>
+                    <CheckBox x:Name="UseGpuCheck" Margin="0,8,0,0" IsChecked="True"
+                              Content="Use the graphics card (Vulkan) when available"
+                              ToolTip="Faster on most PCs. Untick to run on the CPU only, for example if you see errors or odd output. The model is reloaded when you change this."/>
+                </StackPanel>
+            </Grid>
+        </GroupBox>
+
+        <!-- Image picker: button, or paste / type / drop a path or file:// link -->
+        <DockPanel Grid.Row="1" Margin="0,12,0,12">
+            <Button x:Name="ChooseImageButton" DockPanel.Dock="Left" Content="2. Choose image (JPG / HEIC)…"
+                    Click="ChooseImageButton_Click"/>
+            <TextBox x:Name="ImagePathBox" VerticalAlignment="Center" Padding="4"
+                     ToolTip="Paste or type a file path or file:// link and press Enter. You can also drop a file or link anywhere in this window."
+                     KeyDown="ImagePathBox_KeyDown"/>
+        </DockPanel>
+
+        <!-- Preview + result -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <Grid Grid.Column="0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Border x:Name="DropZone" Grid.Row="0" BorderBrush="LightGray" BorderThickness="1" Background="#FAFAFA">
+                    <Grid>
+                        <Image x:Name="PreviewImage" Stretch="Uniform" Margin="4"/>
+                        <TextBlock x:Name="DropHint" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   TextAlignment="Center" Foreground="Gray" FontSize="15" IsHitTestVisible="False"
+                                   Text="Drop a JPG or HEIC file here&#10;(or a file:// link or path)"/>
+                    </Grid>
+                </Border>
+                <TextBlock x:Name="QualityText" Grid.Row="1" Margin="0,8,0,0" TextWrapping="Wrap"
+                           ToolTipService.ShowDuration="40000"
+                           ToolTip="How to read the quality check (problems are shown in bold red with !)&#10;&#10;Sharpness (edge strength): under 200 = blurry, 200 to 400 = slightly soft, above 400 = sharp.&#10;Brightness (0 to 255): 60 to 195 is normal. Under 60 is very dark, over 195 is very bright.&#10;Contrast (spread of tones): under 25 = low contrast (flat, hazy). Under 8 means the picture is almost one flat tone.&#10;&#10;The limits are strict on purpose and are a rough guide made on a shrunken copy of the photo. Fog, night shots and soft backgrounds can be flagged without being faulty. The limits are at the top of ImageQuality.cs."/>
+            </Grid>
+
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <DockPanel Grid.Row="0" Margin="0,0,0,4">
+                    <TextBlock Text="Instruction to the model" VerticalAlignment="Center"/>
+                    <ComboBox x:Name="RecentPromptsCombo" Margin="12,0,0,0" MinWidth="160"
+                              ToolTip="Your last 10 instructions. Pick one to put it in the box below."
+                              SelectionChanged="RecentPromptsCombo_SelectionChanged">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" MaxWidth="420"
+                                           ToolTip="{Binding}"/>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </DockPanel>
+                <TextBox x:Name="PromptBox" Grid.Row="1" AcceptsReturn="True"
+                         ToolTip="Enter describes the image. Shift+Enter adds a line break." TextWrapping="Wrap" MinLines="2" MaxLines="4"
+                         Text="Describe this image in 1 or 2 sentences."/>
+                <TextBlock x:Name="RecentHint" Grid.Row="2" Foreground="Gray" FontSize="11" Margin="0,2,0,0"
+                           Text="Instructions you use are kept in the list above (last 10)."/>
+                <TextBox x:Name="ResultBox" Grid.Row="3" Margin="0,8,0,0" IsReadOnly="True" TextWrapping="Wrap"
+                         VerticalScrollBarVisibility="Auto" FontSize="14" Padding="6"/>
+            </Grid>
+        </Grid>
+
+        <!-- Actions -->
+        <DockPanel Grid.Row="3" Margin="0,12,0,0">
+            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                <Button x:Name="DescribeButton" Content="3. Describe image (Enter)" FontWeight="SemiBold"
+                        ToolTip="Enter starts a description from anywhere in the window. Shift+Enter adds a line break in the instruction."
+                        Click="DescribeButton_Click"/>
+                <Button x:Name="StopButton" Content="Stop" IsEnabled="False" Click="StopButton_Click"/>
+                <Button x:Name="CopyButton" Content="Copy text" Click="CopyButton_Click"/>
+                <CheckBox x:Name="AutoDescribeCheck" VerticalAlignment="Center" Margin="8,0,0,0"
+                          Content="Describe automatically when a picture is loaded"
+                          ToolTip="Starts a description as soon as you choose, drop or paste a picture (only when the selected model is downloaded)."/>
+            </StackPanel>
+            <Button x:Name="AboutButton" DockPanel.Dock="Right" Content="ⓘ" Margin="12,0,0,0" Padding="10,4"
+                    FontSize="14" ToolTip="About Image Describer: version, updates, credits"
+                    AutomationProperties.Name="About" Click="AboutButton_Click"/>
+            <TextBlock x:Name="StatusText" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                       HorizontalAlignment="Right"/>
+        </DockPanel>
+    </Grid>
+</Window>

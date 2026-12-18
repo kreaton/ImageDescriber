@@ -1,0 +1,71 @@
+<Window x:Class="ImageDescriber.AddModelWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Add a model"
+        Width="680" SizeToContent="Height" MinWidth="560"
+        WindowStartupLocation="CenterOwner" ResizeMode="CanResizeWithGrip" ShowInTaskbar="False">
+
+    <Window.Resources>
+        <Style TargetType="TextBlock" x:Key="Label">
+            <Setter Property="Margin" Value="0,10,0,3"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="Padding" Value="14,5"/>
+        </Style>
+    </Window.Resources>
+
+    <StackPanel Margin="16">
+        <TextBlock TextWrapping="Wrap" Foreground="#444">
+            A model needs two GGUF files from the same Hugging Face repository: the language model and its
+            vision projector ("mmproj"). Pick a suggestion, or type a repository and press Look up.
+        </TextBlock>
+
+        <TextBlock Style="{StaticResource Label}" Text="Suggested models (not in your list)"/>
+        <ComboBox x:Name="SuggestionCombo" SelectionChanged="SuggestionCombo_SelectionChanged"/>
+        <TextBlock x:Name="NoSuggestionsText" Foreground="Gray" Visibility="Collapsed"
+                   Text="All suggested models are already in your list."/>
+
+        <TextBlock Style="{StaticResource Label}" Text="Hugging Face repository (owner/name)"/>
+        <DockPanel>
+            <Button x:Name="LookupButton" DockPanel.Dock="Right" Content="Look up" Margin="8,0,0,0"
+                    IsDefault="False" Click="LookupButton_Click"/>
+            <TextBox x:Name="RepoBox" Padding="3" VerticalContentAlignment="Center"
+                     ToolTip="For example ggml-org/gemma-3-4b-it-GGUF. A full https://huggingface.co/... link also works."
+                     KeyDown="RepoBox_KeyDown"/>
+        </DockPanel>
+        <TextBlock x:Name="LookupStatus" Foreground="Gray" Margin="0,3,0,0" TextWrapping="Wrap"/>
+
+        <TextBlock Style="{StaticResource Label}" Text="Language model file"/>
+        <ComboBox x:Name="ModelFileCombo" DisplayMemberPath="Label" SelectionChanged="FileCombo_SelectionChanged"
+                  ToolTip="Q4_K_M is a good balance of size and quality. Q8_0 is larger and slightly better."/>
+
+        <TextBlock Style="{StaticResource Label}" Text="Vision projector file (mmproj)"/>
+        <ComboBox x:Name="MmProjFileCombo" DisplayMemberPath="Label" SelectionChanged="FileCombo_SelectionChanged"/>
+
+        <TextBlock Style="{StaticResource Label}" Text="Name in the list"/>
+        <TextBox x:Name="NameBox" Padding="3"/>
+
+        <TextBlock Style="{StaticResource Label}" Text="Chat format"/>
+        <ComboBox x:Name="FormatCombo" SelectionChanged="FormatCombo_SelectionChanged"
+                  ToolTip="The text the model was trained to see around a question. Picked automatically from the repository name; change it if the model answers with nothing or with nonsense."/>
+        <TextBlock Foreground="Gray" Margin="0,6,0,3" TextWrapping="Wrap"
+                   Text="Template: {media} marks where the image goes, {prompt} where the instruction goes. Written as one line, with \n for a line break."/>
+        <TextBox x:Name="TemplateBox" Padding="3" FontFamily="Consolas" TextChanged="TemplateBox_TextChanged"/>
+        <DockPanel Margin="0,6,0,0">
+            <TextBlock Text="Stop text:" VerticalAlignment="Center" Margin="0,0,6,0"/>
+            <TextBlock Text="Context size:" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,6,0"/>
+            <TextBox x:Name="ContextBox" DockPanel.Dock="Right" Width="70" Padding="3" Text="4096"
+                     ToolTip="Tokens the model can hold. 4096 is plenty for one image and a short answer."/>
+            <TextBox x:Name="StopBox" Padding="3" FontFamily="Consolas"
+                     ToolTip="The model stops writing when it produces this text. Separate several with |"/>
+        </DockPanel>
+
+        <TextBlock x:Name="SizeText" Margin="0,12,0,0" TextWrapping="Wrap"/>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+            <Button x:Name="AddButton" Content="Add to list" IsDefault="True" Margin="0,0,8,0" Click="AddButton_Click"/>
+            <Button Content="Cancel" IsCancel="True"/>
+        </StackPanel>
+    </StackPanel>
+</Window>
